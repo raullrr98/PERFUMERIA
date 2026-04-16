@@ -41,6 +41,33 @@
   --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
 }
 
+/* ─── LIGHT THEME ─── */
+body.light {
+  --black: #f0ece4;
+  --black-2: #faf7f2;
+  --black-3: #ede8df;
+  --black-4: #e4ddd2;
+  --black-5: #d9d1c4;
+  --gold: #9a6f20;
+  --gold-light: #b8891e;
+  --gold-dim: #c9a84c;
+  --gold-subtle: rgba(154,111,32,0.10);
+  --gold-subtle2: rgba(154,111,32,0.05);
+  --white: #1a1410;
+  --white-dim: rgba(26,20,16,0.55);
+  --white-faint: rgba(26,20,16,0.06);
+  --red: #b92d20;
+  --red-subtle: rgba(185,45,32,0.10);
+  --green: #1e7a45;
+  --green-subtle: rgba(30,122,69,0.12);
+  --amber: #b85c00;
+  --amber-subtle: rgba(184,92,0,0.10);
+  --glass: rgba(0,0,0,0.02);
+  --glass-border: rgba(0,0,0,0.09);
+  --shadow: 0 8px 32px rgba(0,0,0,0.12);
+  --shadow-gold: 0 4px 24px rgba(154,111,32,0.18);
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
@@ -979,8 +1006,41 @@ textarea { resize: vertical; min-height: 80px; }
 .w-full { width: 100%; }
 .hidden { display: none !important; }
 
-/* mobile hamburger */
-.hamburger {
+/* light mode: hide noise overlay */
+body.light::before { opacity: 0.08; }
+
+/* ─── THEME TOGGLE ─── */
+.theme-toggle {
+  width: 44px; height: 24px;
+  background: var(--black-4);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  transition: var(--transition);
+  flex-shrink: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  background: var(--gold);
+  border-radius: 50%;
+  top: 2px; left: 2px;
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), background 0.3s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+body.light .theme-toggle::after { transform: translateX(20px); }
+.theme-toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-top: 1px solid var(--glass-border);
+}
+.theme-toggle-label { font-size: 10px; letter-spacing: 1px; color: var(--white-dim); flex: 1; }
   display: none;
   width: 36px; height: 36px;
   background: var(--white-faint);
@@ -1058,31 +1118,35 @@ textarea { resize: vertical; min-height: 80px; }
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Principal</div>
-      <div class="nav-item active" data-page="dashboard">
+      <div class="nav-item active" data-page="dashboard" data-roles="admin,vendedor">
         <span class="nav-icon">◈</span> Dashboard
       </div>
-      <div class="nav-item" data-page="ventas">
+      <div class="nav-item" data-page="ventas" data-roles="admin,vendedor">
         <span class="nav-icon">◉</span> Nueva Venta
       </div>
-      <div class="nav-section-label">Gestión</div>
-      <div class="nav-item" data-page="inventario">
+      <div class="nav-section-label admin-only">Gestión</div>
+      <div class="nav-item admin-only" data-page="inventario" data-roles="admin">
         <span class="nav-icon">▣</span> Inventario
         <span class="nav-badge hidden" id="badge-stock">0</span>
       </div>
-      <div class="nav-item" data-page="historial">
+      <div class="nav-item admin-only" data-page="historial" data-roles="admin">
         <span class="nav-icon">◎</span> Historial Ventas
       </div>
-      <div class="nav-section-label">Análisis</div>
-      <div class="nav-item" data-page="reportes">
+      <div class="nav-section-label admin-only">Análisis</div>
+      <div class="nav-item admin-only" data-page="reportes" data-roles="admin">
         <span class="nav-icon">◐</span> Reportes
       </div>
-      <div class="nav-section-label">Sistema</div>
-      <div class="nav-item" data-page="configuracion">
+      <div class="nav-section-label admin-only">Sistema</div>
+      <div class="nav-item admin-only" data-page="configuracion" data-roles="admin">
         <span class="nav-icon">◧</span> Configuración
       </div>
     </nav>
+    <div class="theme-toggle-wrap">
+      <span class="theme-toggle-label" id="theme-label">☾ Modo Oscuro</span>
+      <div class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" ontouchend="toggleTheme()"></div>
+    </div>
     <div class="sidebar-footer">
-      <button class="sidebar-footer-btn" onclick="exportData()">↓ Exportar</button>
+      <button class="sidebar-footer-btn admin-only" onclick="exportData()">↓ Exportar</button>
       <button class="sidebar-footer-btn" onclick="handleLogout()">⎋ Salir</button>
     </div>
   </aside>
@@ -1747,6 +1811,7 @@ const PAY_ICONS = { efectivo: '💵', transferencia: '🏦', qr: '📱', tarjeta
 // INIT
 // ═══════════════════════════════════════════════════════════
 function init() {
+  applyTheme();
   loadData();
   const savedUser = DB.get('session');
   if (savedUser) {
@@ -1824,7 +1889,17 @@ function showApp() {
   document.getElementById('sidebar-username').textContent = STATE.user.name;
   document.getElementById('sidebar-role').textContent = STATE.user.role;
   document.getElementById('sidebar-avatar').textContent = STATE.user.name[0].toUpperCase();
-  navigate('dashboard');
+  applyRolePermissions();
+  // vendedor lands on ventas, admin on dashboard
+  navigate(STATE.user.user === 'vendedor' ? 'ventas' : 'dashboard');
+}
+
+function applyRolePermissions() {
+  const isAdmin = STATE.user.user === 'admin';
+  // Show/hide admin-only elements
+  document.querySelectorAll('.admin-only').forEach(el => {
+    el.style.display = isAdmin ? '' : 'none';
+  });
 }
 
 function handleLogout() {
@@ -1832,6 +1907,27 @@ function handleLogout() {
   STATE.user = null;
   document.getElementById('login-page').style.display = 'flex';
   document.getElementById('app-shell').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════════
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light');
+  DB.set('theme', isLight ? 'light' : 'dark');
+  updateThemeLabel(isLight);
+}
+
+function updateThemeLabel(isLight) {
+  const label = document.getElementById('theme-label');
+  if (label) label.textContent = isLight ? '☀ Modo Claro' : '☾ Modo Oscuro';
+}
+
+function applyTheme() {
+  const saved = DB.get('theme', 'dark');
+  const isLight = saved === 'light';
+  document.body.classList.toggle('light', isLight);
+  updateThemeLabel(isLight);
 }
 
 document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
@@ -1849,6 +1945,12 @@ const PAGE_TITLES = {
 };
 
 function navigate(page) {
+  // Role guard — vendedor can only access dashboard and ventas
+  const VENDEDOR_PAGES = ['dashboard', 'ventas'];
+  if (STATE.user && STATE.user.user === 'vendedor' && !VENDEDOR_PAGES.includes(page)) {
+    toast('Sin acceso a esta sección', 'error');
+    return;
+  }
   STATE.currentPage = page;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1890,18 +1992,11 @@ function closeSidebar() {
 // Add touch support to all nav items after DOM is ready
 function initMobileNav() {
   document.querySelectorAll('.nav-item').forEach(item => {
-    // Remove any existing listeners to avoid duplicates
-    const clone = item.cloneNode(true);
-    item.parentNode.replaceChild(clone, item);
-  });
-
-  // Re-attach nav items with both click and touchend
-  document.querySelectorAll('.nav-item').forEach(item => {
     const onNavTap = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const fn = item.getAttribute('data-page');
-      if (fn) navigate(fn);
+      const page = item.getAttribute('data-page');
+      if (page) navigate(page);
     };
     item.addEventListener('click', onNavTap);
     item.addEventListener('touchend', onNavTap, { passive: false });
