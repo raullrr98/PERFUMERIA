@@ -43,30 +43,75 @@
 
 /* ─── LIGHT THEME ─── */
 body.light {
-  --black: #f0ece4;
-  --black-2: #faf7f2;
-  --black-3: #ede8df;
-  --black-4: #e4ddd2;
-  --black-5: #d9d1c4;
-  --gold: #9a6f20;
-  --gold-light: #b8891e;
-  --gold-dim: #c9a84c;
-  --gold-subtle: rgba(154,111,32,0.10);
-  --gold-subtle2: rgba(154,111,32,0.05);
-  --white: #1a1410;
-  --white-dim: rgba(26,20,16,0.55);
-  --white-faint: rgba(26,20,16,0.06);
-  --red: #b92d20;
-  --red-subtle: rgba(185,45,32,0.10);
-  --green: #1e7a45;
-  --green-subtle: rgba(30,122,69,0.12);
-  --amber: #b85c00;
-  --amber-subtle: rgba(184,92,0,0.10);
-  --glass: rgba(0,0,0,0.02);
-  --glass-border: rgba(0,0,0,0.09);
-  --shadow: 0 8px 32px rgba(0,0,0,0.12);
-  --shadow-gold: 0 4px 24px rgba(154,111,32,0.18);
+  /* Backgrounds — warm whites with clear separation between layers */
+  --black:   #eee9e0;   /* page background */
+  --black-2: #faf8f4;   /* cards / sidebar */
+  --black-3: #f0ebe2;   /* inputs, inner panels */
+  --black-4: #e5dfd5;   /* hover states, track fills */
+  --black-5: #d8d0c4;   /* deeper recesses */
+
+  /* Gold — darkened enough to read on white */
+  --gold:        #7a5410;
+  --gold-light:  #9a6f20;
+  --gold-dim:    #a07828;
+  --gold-subtle:  rgba(122,84,16,0.10);
+  --gold-subtle2: rgba(122,84,16,0.05);
+
+  /* Text — near-black for maximum legibility */
+  --white:      #1c1208;          /* primary text */
+  --white-dim:  rgba(28,18,8,0.72); /* secondary text — raised from 55% → 72% */
+  --white-faint: rgba(28,18,8,0.08); /* row hovers, subtle fills */
+
+  /* Semantic colors — darker for light bg */
+  --red:          #a82318;
+  --red-subtle:   rgba(168,35,24,0.10);
+  --green:        #166436;
+  --green-subtle: rgba(22,100,54,0.11);
+  --amber:        #964800;
+  --amber-subtle: rgba(150,72,0,0.10);
+
+  /* Borders — clearly visible lines */
+  --glass:        rgba(0,0,0,0.03);
+  --glass-border: rgba(0,0,0,0.14);  /* raised from 0.09 → 0.14 */
+
+  --shadow:      0 4px 20px rgba(0,0,0,0.10);
+  --shadow-gold: 0 4px 20px rgba(122,84,16,0.15);
 }
+
+/* Extra light-mode overrides that variables alone can't fix */
+body.light .nav-section-label          { color: rgba(28,18,8,0.45); }
+body.light .topbar                     { background: rgba(238,233,224,0.92); border-bottom-color: rgba(0,0,0,0.12); }
+body.light .sidebar                    { border-right-color: rgba(0,0,0,0.12); }
+body.light thead th                    { color: var(--gold-dim); }
+body.light tbody tr:hover              { background: rgba(0,0,0,0.04); }
+body.light .kpi-card::before           { background: linear-gradient(90deg, var(--gold-dim), var(--gold)); }
+body.light .logo-sub                   { color: rgba(28,18,8,0.50); }
+body.light input, body.light select, body.light textarea {
+  background: #fff;
+  border-color: rgba(0,0,0,0.18);
+  color: #1c1208;
+}
+body.light input:focus, body.light select:focus, body.light textarea:focus {
+  border-color: var(--gold-dim);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(122,84,16,0.10);
+}
+body.light input::placeholder, body.light textarea::placeholder { color: rgba(28,18,8,0.30); }
+body.light select option               { background: #faf8f4; color: #1c1208; }
+body.light .badge-gray                 { background: rgba(0,0,0,0.07); color: rgba(28,18,8,0.70); border-color: rgba(0,0,0,0.14); }
+body.light .btn-ghost                  { background: rgba(0,0,0,0.05); color: rgba(28,18,8,0.75); border-color: rgba(0,0,0,0.16); }
+body.light .btn-ghost:hover            { background: var(--gold-subtle); color: var(--gold); border-color: var(--gold-dim); }
+body.light .sidebar-footer-btn         { background: rgba(0,0,0,0.05); color: rgba(28,18,8,0.70); border-color: rgba(0,0,0,0.14); }
+body.light .sidebar-footer-btn:hover   { background: var(--gold-subtle); color: var(--gold); border-color: var(--gold-dim); }
+body.light .pay-method                 { background: #f0ebe2; border-color: rgba(0,0,0,0.14); color: rgba(28,18,8,0.70); }
+body.light .product-selector-card      { background: #f0ebe2; border-color: rgba(0,0,0,0.12); }
+body.light .product-selector-card:hover{ background: #e8e2d8; border-color: var(--gold-dim); }
+body.light .cart-summary               { background: #faf8f4; border-color: rgba(0,0,0,0.12); }
+body.light .modal                      { background: #faf8f4; border-color: rgba(0,0,0,0.14); }
+body.light .toast                      { background: #faf8f4; border-color: rgba(0,0,0,0.14); color: #1c1208; }
+body.light .toast-msg                  { color: #1c1208; }
+body.light .image-upload-area          { border-color: rgba(0,0,0,0.18); }
+body.light .theme-toggle               { background: #e5dfd5; border-color: rgba(0,0,0,0.16); }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
