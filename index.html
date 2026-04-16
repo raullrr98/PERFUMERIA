@@ -45,6 +45,12 @@
 
 html { scroll-behavior: smooth; }
 
+/* Remove 300ms tap delay on all interactive elements */
+a, button, [onclick], .nav-item, .btn, .pay-method, .product-selector-card, .qty-btn, .modal-close, .toast-close {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background: var(--black);
   color: var(--white);
@@ -905,18 +911,25 @@ textarea { resize: vertical; min-height: 80px; }
   .app-shell { grid-template-columns: 1fr; }
   .sidebar {
     position: fixed;
-    left: -240px;
+    left: -260px;
     top: 0;
     height: 100vh;
-    transition: left 0.3s;
-    z-index: 500;
+    transition: left 0.3s cubic-bezier(0.4,0,0.2,1);
+    z-index: 600;
+    width: 240px;
+    /* critical for iOS touch */
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    will-change: left;
   }
-  .sidebar.open { left: 0; }
+  .sidebar.open { left: 0; box-shadow: 4px 0 32px rgba(0,0,0,0.8); }
   .mobile-overlay {
     position: fixed; inset: 0;
     background: rgba(0,0,0,0.7);
-    z-index: 499;
+    z-index: 599;
     display: none;
+    /* ensure overlay absorbs all touches */
+    touch-action: none;
   }
   .mobile-overlay.visible { display: block; }
   .sale-layout { grid-template-columns: 1fr; }
@@ -925,6 +938,20 @@ textarea { resize: vertical; min-height: 80px; }
   .page-content { padding: 20px; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .modal { max-width: 100%; }
+
+  /* Bigger tap targets on mobile nav */
+  .nav-item {
+    padding: 14px 24px;
+    min-height: 48px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+  .sidebar-footer-btn {
+    min-height: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1011,7 +1038,7 @@ textarea { resize: vertical; min-height: 80px; }
 </div>
 
 <!-- MOBILE OVERLAY -->
-<div class="mobile-overlay" id="mobile-overlay" onclick="closeSidebar()"></div>
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeSidebar()" ontouchend="closeSidebar()"></div>
 
 <!-- APP SHELL -->
 <div class="app-shell" id="app-shell" style="display:none">
@@ -1031,26 +1058,26 @@ textarea { resize: vertical; min-height: 80px; }
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Principal</div>
-      <div class="nav-item active" onclick="navigate('dashboard')">
+      <div class="nav-item active" data-page="dashboard">
         <span class="nav-icon">◈</span> Dashboard
       </div>
-      <div class="nav-item" onclick="navigate('ventas')">
+      <div class="nav-item" data-page="ventas">
         <span class="nav-icon">◉</span> Nueva Venta
       </div>
       <div class="nav-section-label">Gestión</div>
-      <div class="nav-item" onclick="navigate('inventario')">
+      <div class="nav-item" data-page="inventario">
         <span class="nav-icon">▣</span> Inventario
         <span class="nav-badge hidden" id="badge-stock">0</span>
       </div>
-      <div class="nav-item" onclick="navigate('historial')">
+      <div class="nav-item" data-page="historial">
         <span class="nav-icon">◎</span> Historial Ventas
       </div>
       <div class="nav-section-label">Análisis</div>
-      <div class="nav-item" onclick="navigate('reportes')">
+      <div class="nav-item" data-page="reportes">
         <span class="nav-icon">◐</span> Reportes
       </div>
       <div class="nav-section-label">Sistema</div>
-      <div class="nav-item" onclick="navigate('configuracion')">
+      <div class="nav-item" data-page="configuracion">
         <span class="nav-icon">◧</span> Configuración
       </div>
     </nav>
@@ -1827,7 +1854,7 @@ function navigate(page) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n => {
-    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${page}'`)) n.classList.add('active');
+    if (n.getAttribute('data-page') === page) n.classList.add('active');
   });
   const [title, sub] = PAGE_TITLES[page] || ['', ''];
   document.getElementById('page-title').textContent = title;
@@ -1851,10 +1878,34 @@ function refreshCurrentPage() {
 function openSidebar() {
   document.getElementById('sidebar').classList.add('open');
   document.getElementById('mobile-overlay').classList.add('visible');
+  // Prevent body scroll while sidebar is open
+  document.body.style.overflow = 'hidden';
 }
 function closeSidebar() {
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('mobile-overlay').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+// Add touch support to all nav items after DOM is ready
+function initMobileNav() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    // Remove any existing listeners to avoid duplicates
+    const clone = item.cloneNode(true);
+    item.parentNode.replaceChild(clone, item);
+  });
+
+  // Re-attach nav items with both click and touchend
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const onNavTap = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const fn = item.getAttribute('data-page');
+      if (fn) navigate(fn);
+    };
+    item.addEventListener('click', onNavTap);
+    item.addEventListener('touchend', onNavTap, { passive: false });
+  });
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -2850,6 +2901,7 @@ function seedDemo() {
 window.addEventListener('load', () => {
   init();
   seedDemo();
+  initMobileNav();
   if (STATE.user) renderDashboard();
 });
 
